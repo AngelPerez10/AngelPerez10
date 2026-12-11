@@ -1,4 +1,4 @@
-<img src="./assets/banner.svg" width="100%" alt="Adolfo Angel Pérez Salado, Full-Stack Software Engineer. Business systems with Django and React, lower-level software in Rust. Open to remote roles." />
+<img src="./assets/banner.svg" width="100%" alt="AngelPerez10, Full-Stack Software Engineer in Colima, Mexico. Building business systems with Django and React, writing lower-level software in Rust. Open to remote roles." />
 
 <p>
   <a href="https://portfolio-dev-angel-perez.vercel.app/en/"><img src="./assets/btn-portfolio.svg" height="40" alt="Portfolio" /></a>&nbsp;
@@ -13,6 +13,16 @@ I build the systems companies run on every day: invoicing, payroll, logistics, s
 - **Building:** DolfTerm, a native terminal for Windows 11 written in Rust and made to work with coding agents.
 - **Founder** of [Jamxora Technologies](https://jamxora-technologies.vercel.app/).
 - **Studied** Software Engineering at Universidad de Colima (2021 – 2025).
+
+## Activity
+
+<img src="https://raw.githubusercontent.com/AngelPerez10/AngelPerez10/output/stats.svg" width="100%" alt="GitHub activity: contributions in the last year, current and longest streak, and contributions per week. Updated daily." />
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AngelPerez10/AngelPerez10/output/snake-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/AngelPerez10/AngelPerez10/output/snake-light.svg" />
+  <img src="https://raw.githubusercontent.com/AngelPerez10/AngelPerez10/output/snake-light.svg" width="100%" alt="Animation of a snake eating my GitHub contribution graph." />
+</picture>
 
 ## Selected projects
 

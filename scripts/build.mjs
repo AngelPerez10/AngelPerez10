@@ -1,4 +1,5 @@
-// Genera las imágenes del README del perfil: portada, botones de enlace y stack.
+// Genera las imágenes fijas del README del perfil: portada animada, botones y stack.
+// La tarjeta de estadísticas la genera scripts/stats.mjs cada día en GitHub Actions.
 // Estilo sobrio: un solo campo oscuro en la portada, tipografía de la marca del portafolio
 // (Barlow Condensed y Barlow) y el resto en el color de texto de GitHub, con versión clara y oscura.
 // Las fuentes van incrustadas como subconjunto porque GitHub sirve los SVG como <img>.
@@ -32,13 +33,21 @@ const FONTS = {
   title700: { file: 'barlow-condensed-700.woff2', family: 'BC', weight: 700 },
   body400: { file: 'barlow-400.woff2', family: 'Barlow', weight: 400 },
   body500: { file: 'barlow-500.woff2', family: 'Barlow', weight: 500 },
+  mono: { file: 'red-hat-mono.woff2', family: 'Mono', weight: 500, axes: { wght: 500 } },
 };
 const CHARSET = [...Array(95)].map((_, i) => String.fromCharCode(32 + i)).join('') + 'ÉÁÍÓÚÑéáíóúñ−–·';
 for (const f of Object.values(FONTS)) {
   const buf = readFileSync(`${root}fonts/${f.file}`);
   f.kit = fontkit.create(buf);
-  f.data = Buffer.from(await subsetFont(buf, CHARSET, { targetFormat: 'woff2' })).toString('base64');
+  const opts = { targetFormat: 'woff2', ...(f.axes && { variationAxes: f.axes }) };
+  f.data = Buffer.from(await subsetFont(buf, CHARSET, opts)).toString('base64');
 }
+// La tarjeta de estadísticas se genera cada día en GitHub Actions sin dependencias:
+// le dejamos los subconjuntos ya hechos para que no necesite las fuentes originales.
+writeFileSync(
+  `${root}scripts/fonts.json`,
+  JSON.stringify(Object.fromEntries(Object.entries(FONTS).map(([k, f]) => [k, { family: f.family, weight: f.weight, data: f.data }]))) + '\n',
+);
 const fontCss = (...keys) =>
   keys
     .map((k) => FONTS[k])
@@ -49,37 +58,105 @@ const width = (key, text, size, tracking = 0) => {
   return (f.layout(text).advanceWidth / f.unitsPerEm) * size + tracking * size * Math.max(0, text.length - 1);
 };
 
-// ── 1. Portada ───────────────────────────────────────────────────────────────
+// ── 1. Portada animada ───────────────────────────────────────────────────────
+// Una sola secuencia: el nombre entra, el filete amarillo se dibuja y una línea de
+// terminal escribe lo que hago. La escritura da dos vueltas y se queda quieta en la
+// primera frase; con «reducir movimiento» se ve la frase fija desde el principio.
+const TYPED = [
+  'Building business systems with Django and React',
+  'Writing lower-level software in Rust',
+  'Running AI assistants on local Ollama servers',
+  'Building DolfTerm, a Rust terminal for coding agents',
+];
+function typingTimeline(x0, size) {
+  const adv = (FONTS.mono.kit.layout('M').advanceWidth / FONTS.mono.kit.unitsPerEm) * size;
+  const TYPE = 0.055;
+  const ERASE = 0.022;
+  const HOLD = 2.4;
+  const GAP = 0.45;
+  // Pasos (tiempo, línea, caracteres visibles) de toda la secuencia.
+  const steps = [];
+  let t = 0.9; // espera a que entre el nombre
+  steps.push([0, 0, 0]);
+  const typeLine = (i, last) => {
+    const n = TYPED[i].length;
+    for (let c = 1; c <= n; c++) steps.push([(t += TYPE), i, c]);
+    if (last) return;
+    t += HOLD;
+    for (let c = n - 1; c >= 0; c--) steps.push([(t += ERASE), i, c]);
+    t += GAP;
+  };
+  for (let loop = 0; loop < 2; loop++) TYPED.forEach((_, i) => typeLine(i, false));
+  typeLine(0, true);
+  const D = t + 0.1;
+  const keyTimes = steps.map(([s]) => (s / D).toFixed(5)).join(';');
+  const widths = TYPED.map((_, li) => steps.map(([, i, c]) => (i === li ? (c * adv).toFixed(1) : 0)).join(';'));
+  const cursorX = steps.map(([, , c]) => (x0 + c * adv + 2).toFixed(1)).join(';');
+  return { D: D.toFixed(2), keyTimes, widths, cursorX, adv };
+}
 function banner() {
   const W = 1280;
-  const H = 300;
-  // Retícula de puntos muy tenue: textura de plano técnico, no decoración llamativa.
+  const H = 320;
   const dots = `<pattern id="g" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="${C.cream}" fill-opacity=".07"/></pattern>`;
   const status = 'Open to remote roles';
   const pillW = width('body500', status, 20) + 62;
   const px = W - 72 - pillW;
+  const tx = 104; // inicio del texto escrito, tras el chevrón
+  const ty = 252;
+  const size = 24;
+  const tl = typingTimeline(tx, size);
+  const anim = (vals) =>
+    `<animate attributeName="width" dur="${tl.D}s" begin="0s" calcMode="discrete" keyTimes="${tl.keyTimes}" values="${vals}" fill="freeze"/>`;
+  const clips = TYPED.map((_, i) => `<clipPath id="c${i}"><rect x="${tx}" y="${ty - 30}" width="0" height="42">${anim(tl.widths[i])}</rect></clipPath>`).join('');
+  const lines = TYPED.map((s, i) => `<text x="${tx}" y="${ty}" class="type" clip-path="url(#c${i})" fill="${C.cream}">${esc(s)}</text>`).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="t">
-  <title id="t">Adolfo Angel Pérez Salado. Full-Stack Software Engineer. Open to remote roles.</title>
+  <title id="t">AngelPerez10. Full-Stack Software Engineer in Colima, Mexico. ${TYPED.join('. ')}. Open to remote roles.</title>
   <defs>
     ${dots}
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.field}"/><stop offset="1" stop-color="${C.fieldHi}"/></linearGradient>
     <clipPath id="r"><rect width="${W}" height="${H}" rx="16"/></clipPath>
+    ${clips}
   </defs>
-  <style>${fontCss('title700', 'body400', 'body500')}
-    .name{font:700 84px/1 BC;letter-spacing:-.005em}
+  <style>${fontCss('title700', 'body400', 'body500', 'mono')}
+    .name{font:700 104px/1 BC;letter-spacing:-.005em}
     .role{font:500 32px Barlow}
-    .line{font:400 23px Barlow}
+    .loc{font:400 23px Barlow}
     .pill{font:500 20px Barlow}
+    .type{font:500 ${size}px Mono}
+    .typed,.cursor{display:none}
+    .rule,.ring{transform-box:fill-box}
+    @media (prefers-reduced-motion:no-preference){
+      .typed,.cursor{display:inline}
+      .static{display:none}
+      .in{animation:in .7s cubic-bezier(.2,.7,.2,1) both}
+      .in2{animation-delay:.12s}.in3{animation-delay:.22s}
+      .rule{transform-origin:left;animation:draw 1.1s .15s cubic-bezier(.6,0,.2,1) both}
+      .cursor{animation:blink 1.05s steps(1) infinite}
+      .ring{transform-origin:center;animation:ring 2.6s ease-out infinite}
+    }
+    @keyframes in{from{opacity:0;transform:translateY(14px)}}
+    @keyframes draw{from{transform:scaleX(0)}}
+    @keyframes blink{50%{opacity:0}}
+    @keyframes ring{0%{opacity:.7;transform:scale(1)}70%,100%{opacity:0;transform:scale(2.6)}}
   </style>
   <g clip-path="url(#r)">
     <rect width="${W}" height="${H}" fill="url(#bg)"/>
     <rect width="${W}" height="${H}" fill="url(#g)"/>
-    <rect y="${H - 6}" width="${W}" height="6" fill="${C.accent}"/>
+    <rect class="rule" y="${H - 6}" width="${W}" height="6" fill="${C.accent}"/>
   </g>
-  <text x="72" y="130" class="name" fill="${C.cream}">Adolfo Angel Pérez Salado</text>
-  <text x="74" y="180" class="role" fill="${C.cream}">Full-Stack Software Engineer</text>
-  <text x="74" y="226" class="line" fill="${C.mist}">Business systems with Django and React. Lower-level software in Rust.</text>
+  <text x="68" y="134" class="name in" fill="${C.cream}">AngelPerez10</text>
+  <g class="in in2">
+    <text x="73" y="182" class="role" fill="${C.cream}">Full-Stack Software Engineer</text>
+  </g>
+  <g class="in in3">
+    <svg x="70" y="194" width="22" height="22" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="none" stroke="${C.mist}" stroke-width="2"/><circle cx="12" cy="10" r="2.6" fill="${C.mist}"/></svg>
+    <text x="100" y="213" class="loc" fill="${C.mist}">Colima, Mexico</text>
+  </g>
+  <text x="73" y="${ty}" class="type" fill="${C.accent}">›</text>
+  <g class="typed">${lines}<rect class="cursor" x="${tx + 2}" y="${ty - 21}" width="${(tl.adv * 0.55).toFixed(1)}" height="26" fill="${C.accent}"><animate attributeName="x" dur="${tl.D}s" calcMode="discrete" keyTimes="${tl.keyTimes}" values="${tl.cursorX}" fill="freeze"/></rect></g>
+  <text x="${tx}" y="${ty}" class="type static" fill="${C.cream}">${esc(TYPED[0])}</text>
   <rect x="${px}" y="64" width="${pillW}" height="44" rx="22" fill="none" stroke="${C.cream}" stroke-opacity=".35" stroke-width="1.5"/>
+  <circle class="ring" cx="${px + 26}" cy="86" r="6" fill="none" stroke="${C.ok}" stroke-width="2"/>
   <circle cx="${px + 26}" cy="86" r="6" fill="${C.ok}"/>
   <text x="${px + 44}" y="93" class="pill" fill="${C.cream}">${status}</text>
 </svg>`;
@@ -131,15 +208,17 @@ function stackSvg(theme) {
   const rowH = 100;
   const H = ROWS.length * rowH;
   let body = '';
+  let order = 0;
   const group = (name, x, y, lc = labelCol) => {
     body += `<text x="${x}" y="${y + 52}" class="g" fill="${t.fg}">${name}</text>`;
     groups[name].forEach(([n, icon], i) => {
       const cx = x + lc + i * cell + cell / 2;
+      body += `<g class="it" style="animation-delay:${(0.15 + order++ * 0.045).toFixed(3)}s">`;
       body +=
         typeof icon === 'string'
           ? `<text x="${cx}" y="${y + 47}" text-anchor="middle" class="m" fill="${t.fg}">${icon}</text>`
           : `<svg x="${cx - 14}" y="${y + 20}" width="28" height="28" viewBox="0 0 24 24"><path d="${icon.path}" fill="${t.fg}"/></svg>`;
-      body += `<text x="${cx}" y="${y + 76}" text-anchor="middle" class="n" fill="${t.muted}">${esc(n)}</text>`;
+      body += `<text x="${cx}" y="${y + 76}" text-anchor="middle" class="n" fill="${t.muted}">${esc(n)}</text></g>`;
     });
   };
   ROWS.forEach((row, r) => {
@@ -159,6 +238,9 @@ function stackSvg(theme) {
     .g{font:700 22px BC;letter-spacing:.01em}
     .n{font:500 14px Barlow}
     .m{font:700 21px BC}
+    .it{transform-box:fill-box;transform-origin:center}
+    @media (prefers-reduced-motion:no-preference){.it{animation:pop .5s cubic-bezier(.2,.7,.2,1) both}}
+    @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.92)}}
   </style>
   ${body}
 </svg>`;

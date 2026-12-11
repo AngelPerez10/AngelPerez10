@@ -1,0 +1,50 @@
+# Regenera cada día la tarjeta de actividad y la serpiente de contribuciones,
+# y las publica en la rama «output», de donde las lee el README.
+name: Imágenes del perfil
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-images
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Tarjeta de actividad
+        run: node scripts/stats.mjs dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Serpiente de contribuciones
+        uses: Platane/snk@v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/snake-light.svg?palette=github-light&color_snake=#0f4f57&color_dots=#eff2f1,#c4e0da,#7fbcb1,#2f8a7c,#0b4f57
+            dist/snake-dark.svg?palette=github-dark&color_snake=#f2c230&color_dots=#151b23,#123b40,#1b6461,#31998a,#8fd8c4
+
+      - name: Publicar en la rama output
+        uses: crazy-max/ghaction-github-pages@v4
+        with:
+          target_branch: output
+          build_dir: dist
+          commit_message: "chore: actualizar imágenes del perfil"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
