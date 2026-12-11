@@ -21,11 +21,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
 
       - name: Tarjeta de actividad
         run: node scripts/stats.mjs dist
@@ -41,7 +41,7 @@ jobs:
             dist/snake-dark.svg?palette=github-dark&color_snake=#f2c230&color_dots=#151b23,#123b40,#1b6461,#31998a,#8fd8c4
 
       - name: Publicar en la rama output
-        uses: crazy-max/ghaction-github-pages@v4
+        uses: crazy-max/ghaction-github-pages@v5
         with:
           target_branch: output
           build_dir: dist
