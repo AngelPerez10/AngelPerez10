@@ -2,7 +2,6 @@
 
 <p>
   <a href="https://portfolio-dev-angel-perez.vercel.app/en/"><img src="./assets/btn-portfolio.svg" height="40" alt="Portfolio" /></a>&nbsp;
-  <a href="https://www.linkedin.com/in/adolfo-angel-perez-salado-b83b99234"><img src="./assets/btn-linkedin.svg" height="40" alt="LinkedIn" /></a>&nbsp;
   <a href="https://portfolio-dev-angel-perez.vercel.app/cv.pdf"><img src="./assets/btn-cv.svg" height="40" alt="Download CV" /></a>&nbsp;
   <a href="https://portfolio-dev-angel-perez.vercel.app/en/#contacto"><img src="./assets/btn-contact.svg" height="40" alt="Contact" /></a>
 </p>

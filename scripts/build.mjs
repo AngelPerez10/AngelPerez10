@@ -248,7 +248,7 @@ function stackSvg(theme) {
 
 out('banner.svg', banner());
 out('btn-portfolio.svg', button('Portfolio', 'globe'));
-out('btn-linkedin.svg', button('LinkedIn', 'linkedin'));
+
 out('btn-cv.svg', button('Download CV', 'doc'));
 out('btn-contact.svg', button('Contact', 'mail'));
 out('stack-light.svg', stackSvg('light'));
