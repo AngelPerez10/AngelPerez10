@@ -1,0 +1,13 @@
+{
+  "name": "angelperez10-profile",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "fontkit": "^3.0.0",
+    "simple-icons": "16.40.0",
+    "subset-font": "^2.10.0"
+  }
+}
