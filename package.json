@@ -3,11 +3,18 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/build.mjs"
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "lint": "oxlint scripts test",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "fontkit": "^3.0.0",
-    "simple-icons": "16.40.0",
-    "subset-font": "^2.10.0"
+    "@fontsource-variable/bricolage-grotesque": "5.3.2",
+    "@types/node": "^24.0.0",
+    "@types/pngjs": "^6.0.5",
+    "oxlint": "^1.0.0",
+    "pngjs": "^7.0.0",
+    "subset-font": "^2.10.0",
+    "typescript": "~5.9.3"
   }
 }

@@ -1,6 +1,6 @@
 node_modules/
 preview-*.html
-# Barlow y Red Hat Mono (OFL) se copian del build del portafolio; los SVG llevan un subconjunto incrustado.
+# Fuentes locales de compilaciones anteriores.
 fonts/
 .impeccable/
 preview-out/
